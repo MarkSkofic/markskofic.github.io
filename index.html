@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Spreminjaj frekvenci dveh pravokotnih nihanj in opazuj, kako nastane Lissajousova krivulja.">
+  <title>Lissajousove krivulje | Mark Škofič</title>
+  <style>
+    :root {
+      --papir: #f9f8f3;
+      --crnilo: #152341;
+      --modra: #2249cc;
+      --crta: #cbd0d9;
+      --sivo: #505e75;
+      --rumena: #ffda59;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 1230px;
+      padding: 0 clamp(22px, 5vw, 62px);
+      margin: 0 auto;
+      color: var(--crnilo);
+      background: var(--papir);
+      font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+    header, footer, .vrstica, .avtor, a, button, .ukazi {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+    }
+    header, footer, .vrstica, .ukazi { justify-content: space-between; }
+    header { padding: 25px 0; border-bottom: 1px solid var(--crta); }
+    .avtor { font-size: 19px; font-weight: 650; letter-spacing: -.5px; }
+    .avtor svg { color: var(--modra); }
+    a { color: inherit; text-decoration: none; font-weight: 600; font-size: 15px; }
+    a:hover { color: var(--modra); text-decoration: underline; }
+    h1 {
+      font: 400 clamp(44px, 6.8vw, 88px)/1.07 Georgia, "Times New Roman", serif;
+      letter-spacing: -.055em;
+      margin: .55em 0 .16em;
+    }
+    h1 em { color: var(--modra); }
+    p { margin: 0; color: var(--sivo); font-size: clamp(16px, 1.65vw, 19px); }
+    .poskus {
+      display: grid;
+      grid-template-columns: minmax(0, 2.15fr) minmax(270px, 1fr);
+      gap: clamp(30px, 4vw, 58px);
+      margin: 38px 0 42px;
+      align-items: center;
+    }
+    figure {
+      margin: 0;
+      overflow: hidden;
+      background: #193cba;
+      color: white;
+      border-radius: 14px;
+      position: relative;
+    }
+    #graf { width: 100%; height: auto; display: block; }
+    .ukazi { padding: 0 22px 18px; }
+    .podatek { font: 14px var(--mono); letter-spacing: .015em; }
+    button {
+      font: 600 14px/1.3 "Segoe UI", Arial, sans-serif;
+      cursor: pointer;
+      border-radius: 7px;
+      border: 1px solid var(--crta);
+      background: transparent;
+      color: inherit;
+      padding: 10px 12px;
+      justify-content: center;
+    }
+    button:hover { border-color: var(--modra); color: var(--modra); }
+    :focus-visible { outline: 3px solid #d0661a; outline-offset: 4px; }
+    #zagon { border: 1px solid #ffffff85; color: white; }
+    #zagon:hover { background: #ffffff20; border-color: white; }
+    #zagon:focus-visible { outline-color: var(--rumena); }
+    #zagon svg { color: var(--rumena); }
+    .nastavitve { min-width: 0; }
+    h2 { font-size: 23px; letter-spacing: -.035em; font-weight: 600; margin: 0; }
+    #ponastavi { padding: 7px 0 7px 7px; border: 0; color: var(--modra); gap: .32rem; }
+    #ponastavi:hover { text-decoration: underline; }
+    .polje { border-top: 1px solid var(--crta); padding-top: 18px; margin-top: 18px; }
+    .enacba { font: 22px/1.4 Georgia, "Times New Roman", serif; }
+    .enacba span { color: var(--modra); font-weight: bold; }
+    output { font: 600 16px var(--mono); color: var(--modra); }
+    input { display: block; width: 100%; margin: 14px 0 0; accent-color: var(--modra); cursor: pointer; }
+    .meji { display: flex; justify-content: space-between; margin-top: 5px; font: 12px var(--mono); color: var(--sivo); }
+    h3 { margin: 0 0 13px; font-size: 15px; font-weight: 600; }
+    .primeri { display: flex; gap: .45rem; }
+    .primeri button { flex: 1; padding-inline: 5px; font: 15px var(--mono); }
+    .primeri button[aria-pressed="true"] { color: white; background: var(--modra); border-color: var(--modra); }
+    footer { border-top: 1px solid var(--crta); padding: 22px 0 30px; color: var(--sivo); font-size: 14px; }
+    @media (max-width: 820px) {
+      body { max-width: 720px; }
+      .poskus { grid-template-columns: 1fr; gap: 25px; margin: 28px 0; }
+      .nastavitve { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+      .nastavitve > .vrstica, .izbor { grid-column: 1/-1; }
+    }
+    @media (max-width: 550px) {
+      header { padding: 17px 0; }
+      h1 { font-size: clamp(40px, 11vw, 56px); margin-top: 30px; }
+      h1 em { display: block; }
+      .nastavitve { display: block; }
+      .ukazi { padding: 0 14px 14px; }
+      .podatek { font-size: 12px; }
+      #zagon { padding: 8px; font-size: 13px; gap: 6px; }
+      footer { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="avtor">
+      <svg width="37" height="32" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <ellipse cx="20" cy="17" rx="19" ry="8" transform="rotate(-37 20 17)"/>
+        <ellipse cx="20" cy="17" rx="19" ry="8" transform="rotate(37 20 17)"/>
+      </svg>
+      Mark Škofič
+    </div>
+    <a href="https://github.com/MarkSkofic">GitHub
+      <svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg>
+    </a>
+  </header>
+  <main>
+    <h1>Lissajousove <em>krivulje</em></h1>
+    <p>Točka niha levo in desno ter gor in dol. Spreminjaj frekvenci in opazuj, kakšno sled riše.</p>
+    <div class="poskus">
+      <figure>
+        <svg id="graf" viewBox="0 0 720 402" role="img" aria-labelledby="opis">
+          <title id="opis">Lissajousova krivulja</title>
+          <defs>
+            <pattern id="mreza" width="30" height="30" x="0" y="21" patternUnits="userSpaceOnUse">
+              <path d="M0 30V0H30" fill="none" stroke="#fff" stroke-opacity=".22"/>
+            </pattern>
+          </defs>
+          <rect width="720" height="402" fill="url(#mreza)"/>
+          <path d="M0 201H720M360 0V402" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 5"/>
+          <path id="krivulja" stroke="#fcfaf0" stroke-width="3.1" fill="none" stroke-linejoin="round"/>
+          <g id="tocka">
+            <circle r="16" fill="#ffda59" fill-opacity=".29"/>
+            <circle r="8" fill="#ffda59" stroke="#193cba" stroke-width="2"/>
+          </g>
+        </svg>
+        <div class="ukazi">
+          <button type="button" id="zagon">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path id="ikona" d="M2 1L13 7 2 13Z"/></svg>
+            <span id="dejanje">Zaženi gibanje</span>
+          </button>
+          <span class="podatek">0 ≤ t ≤ 2π</span>
+        </div>
+      </figure>
+      <section class="nastavitve" aria-labelledby="naslov">
+        <div class="vrstica">
+          <h2 id="naslov">Frekvenci</h2>
+          <button type="button" id="ponastavi">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 7M3 2v6h6"/></svg>
+            Ponastavi
+          </button>
+        </div>
+        <div class="polje">
+          <div class="vrstica">
+            <label for="a" class="enacba"><i>x</i>(<i>t</i>) = cos(<span id="ax">5</span><i>t</i>)</label>
+            <output id="vrednostA" for="a">5</output>
+          </div>
+          <input type="range" min="1" max="9" value="5" id="a" aria-label="Frekvenca vodoravnega nihanja">
+          <div class="meji" aria-hidden="true"><span>1</span><span>9</span></div>
+        </div>
+        <div class="polje">
+          <div class="vrstica">
+            <label for="b" class="enacba"><i>y</i>(<i>t</i>) = ½ sin(<span id="by">3</span><i>t</i>)</label>
+            <output id="vrednostB" for="b">3</output>
+          </div>
+          <input type="range" min="1" max="9" value="3" id="b" aria-label="Frekvenca navpičnega nihanja">
+          <div class="meji" aria-hidden="true"><span>1</span><span>9</span></div>
+        </div>
+        <div class="polje izbor">
+          <h3>Poskusi še druga razmerja</h3>
+          <div class="primeri">
+            <button type="button" data-a="1" data-b="1">1 ∶ 1</button>
+            <button type="button" data-a="1" data-b="2">1 ∶ 2</button>
+            <button type="button" data-a="5" data-b="1">5 ∶ 1</button>
+            <button type="button" data-a="5" data-b="3">5 ∶ 3</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <span>Računalniški praktikum</span>
+    <span>2026/27</span>
+  </footer>
+  <script>
+    const izberi = id => document.getElementById(id);
+    const a = izberi("a"), b = izberi("b");
+    const primeri = document.querySelectorAll(".primeri button");
+    let t = 0, zadnjiCas = null, tece = false;
+
+    // Os y v SVG kaže navzdol, zato njen premik odštejemo.
+    function koordinate(t) {
+      const x = Math.cos(a.valueAsNumber * t);
+      const y = 0.5 * Math.sin(b.valueAsNumber * t);
+      return [360 + 300 * x, 201 - 300 * y];
+    }
+
+    function premakniTocko() {
+      const [x, y] = koordinate(t);
+      izberi("tocka").setAttribute("transform", "translate(" + x + " " + y + ")");
+    }
+
+    function narisi() {
+      izberi("ax").textContent = a.value === "1" ? "" : a.value;
+      izberi("by").textContent = b.value === "1" ? "" : b.value;
+      izberi("vrednostA").value = a.value;
+      izberi("vrednostB").value = b.value;
+      izberi("opis").textContent = "Lissajousova krivulja pri razmerju frekvenc " + a.value + " proti " + b.value;
+      for (const gumb of primeri) {
+        const izbran = gumb.dataset.a === a.value && gumb.dataset.b === b.value;
+        gumb.setAttribute("aria-pressed", String(izbran));
+      }
+      // Krivuljo sestavimo iz kratkih daljic na intervalu od 0 do 2π.
+      let pot = "";
+      for (let i = 0; i <= 1440; i++) {
+        const [x, y] = koordinate(2 * Math.PI * i / 1440);
+        pot += (i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2);
+      }
+      izberi("krivulja").setAttribute("d", pot + "Z");
+      premakniTocko();
+    }
+
+    function korak(cas) {
+      if (zadnjiCas !== null) {
+        t = (t + Math.min(cas - zadnjiCas, 60) * Math.PI / 6000) % (2 * Math.PI);
+      }
+      zadnjiCas = cas;
+      premakniTocko();
+      okvir = requestAnimationFrame(korak);
+    }
+
+    let okvir;
+    function gibanje(vklop) {
+      tece = vklop;
+      zadnjiCas = null;
+      izberi("dejanje").textContent = tece ? "Ustavi gibanje" : "Zaženi gibanje";
+      izberi("ikona").setAttribute("d", tece ? "M2 1h4v12H2zM9 1h4v12H9z" : "M2 1L13 7 2 13Z");
+      if (tece) okvir = requestAnimationFrame(korak);
+      else cancelAnimationFrame(okvir);
+    }
+
+    a.addEventListener("input", narisi);
+    b.addEventListener("input", narisi);
+    for (const gumb of primeri) {
+      gumb.addEventListener("click", () => {
+        a.value = gumb.dataset.a;
+        b.value = gumb.dataset.b;
+        narisi();
+      });
+    }
+    izberi("zagon").addEventListener("click", () => gibanje(!tece));
+    izberi("ponastavi").addEventListener("click", () => {
+      gibanje(false);
+      t = 0;
+      a.value = a.defaultValue;
+      b.value = b.defaultValue;
+      narisi();
+    });
+    narisi();
+  </script>
+</body>
+</html>
